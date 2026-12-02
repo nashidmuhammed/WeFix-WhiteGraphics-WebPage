@@ -790,7 +790,8 @@
       const cafeOverrides = {
         ma8am: {
           displayName: 'MAQAM',
-          logoSrc: 'images/cafe_logos/ma8am.png'
+          logoSrc: 'images/cafe_logos/ma8am_tea.png',
+          instagramHandle: '@ma8am_tea'
         }
       };
       const override = cafeOverrides[normalizedKey];
@@ -863,8 +864,11 @@
       }
 
       // 3. Update Story Example Placeholders
+      const cafeHandle = (override && override.instagramHandle) ? override.instagramHandle : `@${cleanName}`;
       document.querySelectorAll('.cafe-name-display').forEach(el => {
-        el.textContent = `@${displayName.replace(/\s+/g, '')}`;
+        el.textContent = (override && override.instagramHandle)
+          ? override.instagramHandle
+          : `@${displayName.replace(/\s+/g, '')}`;
       });
 
       // 4. Update Textarea Placeholder
@@ -876,7 +880,6 @@
       // 5. Update Cafe Copy Button
       const copyCafeBtn = document.getElementById('copyCafeBtn');
       const copyCafeBtnText = document.getElementById('copyCafeBtnText');
-      const cafeHandle = `@${cleanName}`;
 
       if (copyCafeBtn && copyCafeBtnText) {
         copyCafeBtnText.textContent = `Copy ${cafeHandle}`;
