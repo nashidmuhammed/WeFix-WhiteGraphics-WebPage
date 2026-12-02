@@ -784,18 +784,39 @@
 
       // Clean filename (remove any file extensions if user included them)
       const cleanName = cafeParam.replace(/\.(jpg|jpeg|png|webp)$/i, '');
+      const normalizedKey = cleanName.toLowerCase();
+
+      // Custom café overrides for specific URL slugs
+      const cafeOverrides = {
+        ma8am: {
+          displayName: 'MAQAM',
+          logoSrc: 'images/cafe_logos/ma8am.png'
+        }
+      };
+      const override = cafeOverrides[normalizedKey];
 
       // Format human-readable title (e.g. "grav_cafe" -> "Grav Café")
-      let displayName = cleanName
+      let displayName = override ? override.displayName : cleanName
         .split(/[-_]+/)
         .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
         .join(' ');
 
-      if (!/caf[eé]/i.test(displayName)) {
+      if (!override && !/caf[eé]/i.test(displayName)) {
         displayName += ' Café';
       }
 
-      const logoSrc = `images/cafe_logos/${cleanName}.jpg`;
+      const logoSrc = override ? override.logoSrc : `images/cafe_logos/${cleanName}.jpg`;
+      const fallbackLogoSrc = logoSrc.endsWith('.png')
+        ? `images/cafe_logos/${cleanName}.jpg`
+        : `images/cafe_logos/${cleanName}.png`;
+
+      function setCafeLogo(imgEl) {
+        imgEl.src = logoSrc;
+        imgEl.onerror = function() {
+          this.onerror = function() { this.style.display = 'none'; };
+          this.src = fallbackLogoSrc;
+        };
+      }
 
       // 1. Show Prominent Café Spotlight Showcase in Hero
       const spotlightCard = document.getElementById('cafeSpotlightCard');
@@ -807,11 +828,7 @@
       if (spotlightCard && spotlightLogo && spotlightName) {
         spotlightName.textContent = displayName;
         if (discountName) discountName.textContent = displayName;
-        spotlightLogo.src = logoSrc;
-        spotlightLogo.onerror = function() {
-          this.src = `images/cafe_logos/${cleanName}.png`;
-          this.onerror = function() { this.style.display = 'none'; };
-        };
+        setCafeLogo(spotlightLogo);
         spotlightCard.classList.remove('hidden');
         spotlightCard.classList.add('flex');
         if (defaultHeroBadge) defaultHeroBadge.classList.add('hidden');
@@ -824,11 +841,7 @@
 
       if (stickyHeader && stickyLogo && stickyText) {
         stickyText.textContent = displayName;
-        stickyLogo.src = logoSrc;
-        stickyLogo.onerror = function() {
-          this.src = `images/cafe_logos/${cleanName}.png`;
-          this.onerror = function() { this.style.display = 'none'; };
-        };
+        setCafeLogo(stickyLogo);
         stickyHeader.classList.remove('hidden');
         stickyHeader.classList.add('flex');
       }
@@ -844,11 +857,7 @@
         campaignBadge.classList.add('border-brand-yellow/60', 'bg-brand-yellow/15', 'text-brand-yellow', 'shadow-lg', 'shadow-brand-yellow/10');
 
         if (cardLogo) {
-          cardLogo.src = logoSrc;
-          cardLogo.onerror = function() {
-            this.src = `images/cafe_logos/${cleanName}.png`;
-            this.onerror = function() { this.style.display = 'none'; };
-          };
+          setCafeLogo(cardLogo);
           cardLogo.classList.remove('hidden');
         }
       }
